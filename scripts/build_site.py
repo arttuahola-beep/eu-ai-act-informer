@@ -407,6 +407,7 @@ def load_quiz() -> dict[str, object]:
             die(f"{QUESTIONS_PATH.relative_to(ROOT)}: question {number} must be an object")
         claim = item.get("claim")
         answer = item.get("answer")
+        explanation = item.get("explanation")
         if not isinstance(claim, str) or not claim.strip():
             die(
                 f"{QUESTIONS_PATH.relative_to(ROOT)}: question {number} needs a non-empty claim"
@@ -415,7 +416,17 @@ def load_quiz() -> dict[str, object]:
             die(
                 f"{QUESTIONS_PATH.relative_to(ROOT)}: question {number} answer must be true or false"
             )
-        cleaned.append({"claim": claim.strip(), "answer": answer})
+        if not isinstance(explanation, str) or not explanation.strip():
+            die(
+                f"{QUESTIONS_PATH.relative_to(ROOT)}: question {number} needs a non-empty explanation"
+            )
+        cleaned.append(
+            {
+                "claim": claim.strip(),
+                "answer": answer,
+                "explanation": explanation.strip(),
+            }
+        )
     return {
         "updated": updated,
         "credit": credit.strip(),
@@ -475,6 +486,10 @@ def test_page_html(quiz: dict[str, object]) -> str:
         <button type="button" id="quiz-retake">Retake</button>
         <a href="{home}">Return to the main page</a>
       </div>
+      <section class="quiz-breakdown" aria-labelledby="quiz-breakdown-heading">
+        <h2 id="quiz-breakdown-heading">Your answers</h2>
+        <ol class="quiz-review-list" id="quiz-review"></ol>
+      </section>
     </div>
     <noscript>
       <p>This weekly test needs JavaScript.</p>

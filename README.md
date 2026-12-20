@@ -42,12 +42,12 @@ python3 scripts/build_site.py
   "updated": "YYYY-MM-DD",
   "credit": "bot Ursula",
   "questions": [
-    { "claim": "...", "answer": true }
+    { "claim": "...", "answer": true, "explanation": "..." }
   ]
 }
 ```
 
-Each `answer` is `true` or `false`. There must be exactly 10 questions.
+Each `answer` is `true` or `false`. Each question also needs a brief `explanation` shown after the test when that claim is answered wrong. There must be exactly 10 questions.
 
 2. Rebuild with `python3 scripts/build_site.py`.
 
