@@ -4,7 +4,7 @@ One key takeaway from the EU AI Act, every weekday.
 
 Takeaways are written by bot Ursula. Not legal advice.
 
-`posts/YYYY-MM-DD/post.md` is the source of truth. `scripts/build_site.py` regenerates the HTML and `posts/posts.json` from those files.
+`posts/YYYY-MM-DD/post.md` is the source of truth. `scripts/build_site.py` regenerates the HTML, `posts/posts.json`, and `posts/featured.json` from those files. The front page shows the newest takeaway first; Next steps through every older archived takeaway in a stable pseudo-random order.
 
 ## Daily update
 
@@ -29,6 +29,6 @@ Leave `source` as `""` when there is no source. The body may use paragraphs, **b
 python3 scripts/build_site.py
 ```
 
-3. Commit the new `post.md` and the generated files: `index.html`, `archive/index.html`, `posts/YYYY-MM-DD/index.html`, and `posts/posts.json`.
+3. Commit the new `post.md` and the generated files: `index.html`, `archive/index.html`, `posts/YYYY-MM-DD/index.html`, `posts/posts.json`, and `posts/featured.json`.
 
 Links are relative so the site works at `https://arttuahola-beep.github.io/eu-ai-act-informer/`.

@@ -163,6 +163,42 @@ strong {
   line-height: 1.55;
 }
 
+.featured-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.85rem;
+}
+
+.featured-nav button {
+  appearance: none;
+  margin: 0;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.featured-nav button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.featured-nav .featured-next {
+  margin-left: auto;
+}
+
+.featured-prev[hidden],
+.featured-next[hidden] {
+  display: none;
+}
+
 .earlier {
   margin-top: 3.5rem;
 }
@@ -278,7 +314,9 @@ footer a {
   color: var(--accent);
 }
 
-a:focus-visible {
+a:focus-visible,
+.featured-nav button:focus-visible,
+#featured-post h1:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
@@ -303,5 +341,9 @@ a:focus-visible {
 
   .body {
     font-size: 1.0625rem;
+  }
+
+  .featured-nav {
+    margin-top: 1.5rem;
   }
 }
