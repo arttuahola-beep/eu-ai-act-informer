@@ -3,14 +3,16 @@
 
 Python 3 standard library only. Reads each post's front matter and markdown
 body, then writes index.html, archive/index.html, posts/YYYY-MM-DD/index.html,
-posts/posts.json, and 404.html.
+posts/posts.json, posts/featured.json, and 404.html.
 """
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import posixpath
+import random
 import re
 import sys
 from datetime import date
@@ -144,12 +146,13 @@ def load_posts() -> list[dict[str, str]]:
     return posts
 
 
-def page_html(*, page: str, title: str, main: str) -> str:
+def page_html(*, page: str, title: str, main: str, scripts: str = "") -> str:
     css = html.escape(rel_link(page, "styles.css"), quote=True)
     icon = html.escape(rel_link(page, "favicon.svg"), quote=True)
     home = html.escape(rel_link(page, "index.html"), quote=True)
     safe_title = html.escape(title)
     description = html.escape(TAGLINE)
+    script_block = f"\n{scripts}" if scripts else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -176,13 +179,13 @@ def page_html(*, page: str, title: str, main: str) -> str:
       <p>{html.escape(FOOTER_NOTE)}</p>
       <p><a href="{html.escape(EUR_LEX, quote=True)}">{html.escape(EUR_LEX_LABEL)}</a></p>
     </footer>
-  </div>
+  </div>{script_block}
 </body>
 </html>
 """
 
 
-def article_html(post: dict[str, str]) -> str:
+def article_html(post: dict[str, str], *, featured: bool = False) -> str:
     body = "\n".join(f"          {line}" for line in post["body_html"].split("\n"))
     source = ""
     if post["source"].strip():
@@ -191,13 +194,52 @@ def article_html(post: dict[str, str]) -> str:
             + html.escape(post["source"])
             + "</p>"
         )
-    return f"""      <article>
+    featured_attrs = ' id="featured-post" aria-live="polite"' if featured else ""
+    return f"""      <article{featured_attrs}>
         <p class="kicker"><time datetime="{html.escape(post["date"])}">{html.escape(post["display_date"])}</time> <span class="pill">{html.escape(post["lens"])}</span></p>
         <h1>{html.escape(post["headline"])}</h1>
         <div class="body">
 {body}
         </div>{source}
       </article>"""
+
+
+def featured_order(posts: list[dict[str, str]]) -> list[str]:
+    """Stable pseudo-random order of every archived post older than the latest."""
+    older = [post["date"] for post in posts[1:]]
+    if not older:
+        return []
+    material = posts[0]["date"] + "\n" + "\n".join(sorted(older))
+    seed = int(hashlib.sha256(material.encode("utf-8")).hexdigest(), 16)
+    order = older[:]
+    random.Random(seed).shuffle(order)
+    return order
+
+
+def featured_payload(posts: list[dict[str, str]]) -> dict[str, object]:
+    return {
+        "latest": posts[0]["date"],
+        "order": featured_order(posts),
+        "posts": {
+            post["date"]: {"html": article_html(post, featured=True).strip()}
+            for post in posts
+        },
+    }
+
+
+def json_for_script(payload: object) -> str:
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace(
+        "<", "\\u003c"
+    )
+
+
+def featured_scripts(posts: list[dict[str, str]]) -> str:
+    js = html.escape(rel_link("index.html", "featured.js"), quote=True)
+    payload = json_for_script(featured_payload(posts))
+    return (
+        f'  <script type="application/json" id="featured-archive">{payload}</script>\n'
+        f'  <script src="{js}" defer></script>'
+    )
 
 
 def list_item_html(post: dict[str, str], from_page: str) -> str:
@@ -210,10 +252,26 @@ def list_item_html(post: dict[str, str], from_page: str) -> str:
           </li>"""
 
 
+def featured_nav_html(posts: list[dict[str, str]]) -> str:
+    if len(posts) < 2:
+        return ""
+    return """      <nav class="featured-nav" aria-label="Featured takeaway">
+        <button type="button" class="featured-prev" data-featured-prev hidden>← Previous</button>
+        <button type="button" class="featured-next" data-featured-next>Next posting →</button>
+      </nav>"""
+
+
 def index_main(posts: list[dict[str, str]]) -> str:
     latest = posts[0]
     earlier = posts[1:6]
-    blocks = [article_html(latest)]
+    blocks = [
+        '      <div class="featured" id="featured">',
+        article_html(latest, featured=True),
+    ]
+    nav = featured_nav_html(posts)
+    if nav:
+        blocks.append(nav)
+    blocks.append("      </div>")
     archive = html.escape(rel_link("index.html", "archive/"), quote=True)
     if earlier:
         items = "\n".join(list_item_html(post, "index.html") for post in earlier)
@@ -298,6 +356,13 @@ def write_posts_json(posts: list[dict[str, str]]) -> None:
     )
 
 
+def write_featured_json(posts: list[dict[str, str]]) -> None:
+    write_text(
+        POSTS_DIR / "featured.json",
+        json.dumps(featured_payload(posts), ensure_ascii=False, indent=2) + "\n",
+    )
+
+
 def self_check() -> None:
     assert rel_link("index.html", "archive/") == "archive/"
     assert rel_link("index.html", "posts/2026-09-25/") == "posts/2026-09-25/"
@@ -324,6 +389,17 @@ def self_check() -> None:
     assert f"{shown.strftime('%A')} {shown.day} {shown.strftime('%B %Y')}" == (
         "Friday 25 September 2026"
     )
+    sample = [
+        {"date": "2026-12-18"},
+        {"date": "2026-12-17"},
+        {"date": "2026-12-16"},
+        {"date": "2026-12-15"},
+    ]
+    order = featured_order(sample)
+    assert sorted(order) == ["2026-12-15", "2026-12-16", "2026-12-17"]
+    assert "2026-12-18" not in order
+    assert featured_order(sample) == order
+    assert featured_order(sample[:1]) == []
 
 
 def main() -> None:
@@ -331,7 +407,12 @@ def main() -> None:
     posts = load_posts()
     write_text(
         ROOT / "index.html",
-        page_html(page="index.html", title=SITE_TITLE, main=index_main(posts)),
+        page_html(
+            page="index.html",
+            title=SITE_TITLE,
+            main=index_main(posts),
+            scripts=featured_scripts(posts),
+        ),
     )
     write_text(
         ROOT / "archive" / "index.html",
@@ -359,6 +440,7 @@ def main() -> None:
         ),
     )
     write_posts_json(posts)
+    write_featured_json(posts)
     print(f"built {len(posts)} takeaways")
 
 
