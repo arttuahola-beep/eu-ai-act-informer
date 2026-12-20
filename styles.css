@@ -66,6 +66,37 @@ header {
   margin-bottom: 2.75rem;
 }
 
+.take-test {
+  position: absolute;
+  top: 1.15rem;
+  left: 1.15rem;
+  z-index: 5;
+  display: inline-block;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.take-test:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+body.has-test-cta {
+  position: relative;
+}
+
+body.has-test-cta .wrap {
+  padding-top: 4.55rem;
+}
+
 .site-title {
   color: var(--accent);
   font-size: 1.05rem;
@@ -316,10 +347,169 @@ footer a {
 
 a:focus-visible,
 .featured-nav button:focus-visible,
-#featured-post h1:focus-visible {
+#featured-post h1:focus-visible,
+.take-test:focus-visible,
+.quiz-actions button:focus-visible,
+.quiz-result-actions button:focus-visible,
+.quiz-result-actions a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+.test-page {
+  position: relative;
+  min-height: 100vh;
+}
+
+.test-back {
+  position: absolute;
+  top: 1.15rem;
+  left: 1.15rem;
+  z-index: 2;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.test-back a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.test-back a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 4.75rem 1.25rem 4.25rem;
+}
+
+.quiz-card {
+  width: min(100%, 36rem);
+  padding: 1.55rem 1.35rem 1.45rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 82%, #fff);
+}
+
+.quiz-counter {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+.quiz-claim {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+
+.quiz-actions,
+.quiz-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(100%, 36rem);
+  margin-top: 1.15rem;
+}
+
+.quiz-actions button,
+.quiz-result-actions button {
+  appearance: none;
+  min-width: 7.5rem;
+  margin: 0;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.quiz-actions button[data-answer="false"] {
+  background: transparent;
+  color: var(--accent);
+}
+
+.quiz-actions button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.quiz-result {
+  width: min(100%, 36rem);
+  text-align: center;
+}
+
+.quiz-score {
+  margin: 0;
+  font-size: clamp(2.4rem, 8vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.quiz-result-actions {
+  margin-top: 1.5rem;
+}
+
+.quiz-result-actions a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiz-result-actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.quiz-credit {
+  position: absolute;
+  right: 1.15rem;
+  bottom: 1rem;
+  left: 1.15rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.quiz-card[hidden],
+.quiz-actions[hidden],
+.quiz-result[hidden] {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .quiz-card {
+    background: color-mix(in srgb, var(--bg) 82%, #000);
+  }
+
+  .quiz-actions button,
+  .quiz-result-actions button {
+    color: #12161b;
+  }
+
+  .quiz-actions button[data-answer="false"] {
+    color: var(--accent);
+  }
 }
 
 @media (min-width: 720px) {
@@ -330,6 +520,16 @@ a:focus-visible,
 
   header {
     margin-bottom: 3.25rem;
+  }
+
+  .take-test,
+  .test-back {
+    top: 1.5rem;
+    left: 1.5rem;
+  }
+
+  body.has-test-cta .wrap {
+    padding-top: 5.35rem;
   }
 }
 
@@ -345,5 +545,14 @@ a:focus-visible,
 
   .featured-nav {
     margin-top: 1.5rem;
+  }
+
+  .take-test,
+  .test-back {
+    left: 1rem;
+  }
+
+  .quiz-claim {
+    font-size: 1.0625rem;
   }
 }
