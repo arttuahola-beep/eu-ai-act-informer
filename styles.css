@@ -451,8 +451,14 @@ a:focus-visible,
   cursor: default;
 }
 
+.quiz.is-complete {
+  justify-content: flex-start;
+  padding-top: 5.25rem;
+  padding-bottom: 5.5rem;
+}
+
 .quiz-result {
-  width: min(100%, 36rem);
+  width: min(100%, 40rem);
   text-align: center;
 }
 
@@ -479,6 +485,90 @@ a:focus-visible,
   text-underline-offset: 0.16em;
 }
 
+.quiz-breakdown {
+  margin-top: 2.15rem;
+  text-align: left;
+}
+
+.quiz-breakdown h2 {
+  margin: 0 0 0.85rem;
+}
+
+.quiz-review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-review {
+  margin: 0 0 0.85rem;
+  padding: 1rem 1.05rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 82%, #fff);
+}
+
+.quiz-review:last-child {
+  margin-bottom: 0;
+}
+
+.quiz-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin: 0 0 0.55rem;
+}
+
+.quiz-review-num {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+.quiz-review-status {
+  display: inline-block;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+.quiz-review.is-right .quiz-review-status {
+  background: #e4f3ea;
+  color: #1d6b3c;
+}
+
+.quiz-review.is-wrong .quiz-review-status {
+  background: #f8e6e4;
+  color: #9b2c24;
+}
+
+.quiz-review-claim {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.quiz-review-detail {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.quiz-review-explanation {
+  margin: 0.7rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
 .quiz-credit {
   position: absolute;
   right: 1.15rem;
@@ -498,7 +588,8 @@ a:focus-visible,
 }
 
 @media (prefers-color-scheme: dark) {
-  .quiz-card {
+  .quiz-card,
+  .quiz-review {
     background: color-mix(in srgb, var(--bg) 82%, #000);
   }
 
@@ -509,6 +600,16 @@ a:focus-visible,
 
   .quiz-actions button[data-answer="false"] {
     color: var(--accent);
+  }
+
+  .quiz-review.is-right .quiz-review-status {
+    background: #1b3a28;
+    color: #9ed9b3;
+  }
+
+  .quiz-review.is-wrong .quiz-review-status {
+    background: #3d2220;
+    color: #f0b4ae;
   }
 }
 
@@ -552,7 +653,12 @@ a:focus-visible,
     left: 1rem;
   }
 
-  .quiz-claim {
+  .quiz-claim,
+  .quiz-review-claim {
     font-size: 1.0625rem;
+  }
+
+  .quiz-review {
+    padding: 0.9rem 0.9rem 0.95rem;
   }
 }

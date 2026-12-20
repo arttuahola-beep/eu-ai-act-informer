@@ -4,43 +4,53 @@
   "questions": [
     {
       "claim": "A bank that builds a credit-scoring AI model and uses it only internally does not count as a provider under the EU AI Act.",
-      "answer": false
+      "answer": false,
+      "explanation": "Under Article 3(3) of the EU AI Act, an organisation that develops a high-risk AI system and puts it into service under its own name is a provider, even if it only uses the system internally and never sells it. Credit scoring of individuals is high-risk under Annex III, point 5(b)."
     },
     {
       "claim": "Under the Digital Omnibus (Regulation (EU) 2026/1744), Annex III high-risk AI obligations such as credit scoring and recruitment screening apply from 2 December 2027.",
-      "answer": true
+      "answer": true,
+      "explanation": "The Digital Omnibus (Regulation (EU) 2026/1744) moved the application date for Annex III high-risk AI obligations, including credit scoring (point 5(b)) and recruitment screening (point 4(a)), to 2 December 2027."
     },
     {
       "claim": "An online retailer that uses a selfie age-estimation tool at checkout must inform the buyer, and this duty has applied since 2 August 2026.",
-      "answer": true
+      "answer": true,
+      "explanation": "Face-based AI that estimates a buyer's age counts as biometric categorisation under Article 3(40) of the AI Act. Article 50(3) requires informing people exposed to it, and that transparency duty has applied since 2 August 2026."
     },
     {
       "claim": "A bank's selfie check that only confirms a new customer matches their passport or ID photo is classified as high-risk AI under the EU AI Act.",
-      "answer": false
+      "answer": false,
+      "explanation": "A simple face match that only verifies a person is who they claim to be is excluded from the AI Act's high-risk biometric category. Only broader biometric identification or extra features can bring it into high-risk scope."
     },
     {
       "claim": "A bank that builds its own credit-scoring AI must keep its main compliance documentation, including technical documentation and the EU declaration of conformity, available to authorities for 10 years.",
-      "answer": true
+      "answer": true,
+      "explanation": "Article 18(1) of the AI Act requires providers of high-risk AI systems to keep key compliance files—including technical documentation, quality management records, and the EU declaration of conformity—available to national authorities for 10 years after market placement or putting into service."
     },
     {
       "claim": "When a bank uses a vendor's credit-scoring AI model, only the vendor—not the bank—is responsible for making sure the input data fed into the model is relevant and representative.",
-      "answer": false
+      "answer": false,
+      "explanation": "Under Article 26(4) of the AI Act, a deployer that controls the input data fed into a high-risk AI system must ensure that data is relevant and sufficiently representative for the system's intended purpose. Using a vendor's model does not shift that duty onto the vendor."
     },
     {
       "claim": "If an online store uses AI to screen job applicants' CVs, it will be legally required to tell applicants from 2 December 2027.",
-      "answer": true
+      "answer": true,
+      "explanation": "AI used to filter applications and evaluate job candidates is high-risk under Annex III, point 4(a). Article 26(11) requires deployers to inform natural persons when such high-risk AI is used to make or assist decisions about them, applying from 2 December 2027."
     },
     {
       "claim": "An AI-powered product recommender on an online marketplace is classified as a high-risk AI system under Annex III of the EU AI Act.",
-      "answer": false
+      "answer": false,
+      "explanation": "Product recommenders are not listed in Annex III of the EU AI Act and are not treated as high-risk AI. For online marketplaces, binding rules on recommender systems come from the Digital Services Act instead."
     },
     {
       "claim": "Under Article 43(4) of the AI Act, planned post-launch updates to a learning credit-scoring model do not trigger a fresh conformity assessment if the provider pre-determined and documented them in the initial assessment.",
-      "answer": true
+      "answer": true,
+      "explanation": "Under the second subparagraph of Article 43(4), post-launch changes to a continuously learning system do not count as a substantial modification if the provider pre-determined them in the initial conformity assessment and documented them under Annex IV, point 2(f)."
     },
     {
       "claim": "In Finland, Traficom is the single authority responsible for enforcing every part of the EU AI Act, including the Article 5 bans and recruitment AI.",
-      "answer": false
+      "answer": false,
+      "explanation": "Under Finland's Act 1377/2025, enforcement is split across several authorities. Traficom is the single point of contact and handles Article 50 transparency, while the Data Protection Ombudsman enforces the Article 5 bans and most Annex III uses including recruitment AI, FIN-FSA covers supervised firms' credit scoring, and Tukes handles consumer products."
     }
   ]
 }
