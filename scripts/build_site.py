@@ -3,7 +3,8 @@
 
 Python 3 standard library only. Reads each post's front matter and markdown
 body, then writes index.html, archive/index.html, posts/YYYY-MM-DD/index.html,
-posts/posts.json, posts/featured.json, and 404.html.
+posts/posts.json, posts/featured.json, test/index.html, and 404.html.
+Weekly True/False claims come from test/questions.json.
 """
 
 from __future__ import annotations
@@ -20,6 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = ROOT / "posts"
+TEST_DIR = ROOT / "test"
+QUESTIONS_PATH = TEST_DIR / "questions.json"
+QUIZ_SIZE = 10
 SITE_TITLE = "The EU AI Act Informer"
 TAGLINE = "One key takeaway from the EU AI Act, every weekday."
 FOOTER_NOTE = "Takeaways written by bot Ursula. Not legal advice."
@@ -146,13 +150,23 @@ def load_posts() -> list[dict[str, str]]:
     return posts
 
 
-def page_html(*, page: str, title: str, main: str, scripts: str = "") -> str:
+def page_html(
+    *,
+    page: str,
+    title: str,
+    main: str,
+    scripts: str = "",
+    body_class: str = "",
+    before_wrap: str = "",
+) -> str:
     css = html.escape(rel_link(page, "styles.css"), quote=True)
     icon = html.escape(rel_link(page, "favicon.svg"), quote=True)
     home = html.escape(rel_link(page, "index.html"), quote=True)
     safe_title = html.escape(title)
     description = html.escape(TAGLINE)
     script_block = f"\n{scripts}" if scripts else ""
+    body_attr = f' class="{html.escape(body_class, quote=True)}"' if body_class else ""
+    prefix = before_wrap if before_wrap else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -166,8 +180,8 @@ def page_html(*, page: str, title: str, main: str, scripts: str = "") -> str:
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="{css}">
 </head>
-<body>
-  <div class="wrap">
+<body{body_attr}>
+{prefix}  <div class="wrap">
     <header>
       <a class="site-title" href="{home}">{html.escape(SITE_TITLE)}</a>
       <p class="tagline">{html.escape(TAGLINE)}</p>
@@ -363,6 +377,117 @@ def write_featured_json(posts: list[dict[str, str]]) -> None:
     )
 
 
+def load_quiz() -> dict[str, object]:
+    if not QUESTIONS_PATH.is_file():
+        die(f"missing {QUESTIONS_PATH.relative_to(ROOT)}")
+    try:
+        data = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        die(f"{QUESTIONS_PATH.relative_to(ROOT)}: invalid JSON ({exc})")
+    if not isinstance(data, dict):
+        die(f"{QUESTIONS_PATH.relative_to(ROOT)}: root must be an object")
+    updated = data.get("updated")
+    credit = data.get("credit")
+    questions = data.get("questions")
+    if not isinstance(updated, str):
+        die(f"{QUESTIONS_PATH.relative_to(ROOT)}: updated must be YYYY-MM-DD")
+    try:
+        date.fromisoformat(updated)
+    except ValueError:
+        die(f"{QUESTIONS_PATH.relative_to(ROOT)}: updated must be YYYY-MM-DD")
+    if not isinstance(credit, str) or not credit.strip():
+        die(f"{QUESTIONS_PATH.relative_to(ROOT)}: credit must be a non-empty string")
+    if not isinstance(questions, list) or len(questions) != QUIZ_SIZE:
+        die(
+            f"{QUESTIONS_PATH.relative_to(ROOT)}: questions must contain exactly {QUIZ_SIZE} claims"
+        )
+    cleaned: list[dict[str, object]] = []
+    for number, item in enumerate(questions, start=1):
+        if not isinstance(item, dict):
+            die(f"{QUESTIONS_PATH.relative_to(ROOT)}: question {number} must be an object")
+        claim = item.get("claim")
+        answer = item.get("answer")
+        if not isinstance(claim, str) or not claim.strip():
+            die(
+                f"{QUESTIONS_PATH.relative_to(ROOT)}: question {number} needs a non-empty claim"
+            )
+        if not isinstance(answer, bool):
+            die(
+                f"{QUESTIONS_PATH.relative_to(ROOT)}: question {number} answer must be true or false"
+            )
+        cleaned.append({"claim": claim.strip(), "answer": answer})
+    return {
+        "updated": updated,
+        "credit": credit.strip(),
+        "questions": cleaned,
+    }
+
+
+def take_test_link() -> str:
+    href = html.escape(rel_link("index.html", "test/"), quote=True)
+    return f'  <a class="take-test" href="{href}">Take a Test!</a>\n'
+
+
+def test_page_html(quiz: dict[str, object]) -> str:
+    page = "test/index.html"
+    css = html.escape(rel_link(page, "styles.css"), quote=True)
+    icon = html.escape(rel_link(page, "favicon.svg"), quote=True)
+    home = html.escape(rel_link(page, "index.html"), quote=True)
+    script = html.escape(rel_link(page, "test/quiz.js"), quote=True)
+    questions = quiz["questions"]
+    assert isinstance(questions, list)
+    first = questions[0]
+    assert isinstance(first, dict)
+    first_claim = html.escape(str(first["claim"]))
+    credit = html.escape(str(quiz["credit"]))
+    payload = json_for_script(
+        {"updated": quiz["updated"], "credit": quiz["credit"], "questions": questions}
+    )
+    title = html.escape(f"Take a Test! — {SITE_TITLE}")
+    description = html.escape("A weekly True or False test on the EU AI Act.")
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content="{description}">
+  <link rel="icon" href="{icon}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="{css}">
+</head>
+<body class="test-page">
+  <p class="test-back"><a href="{home}">Main page</a></p>
+  <main class="quiz" id="quiz">
+    <div class="quiz-card" id="quiz-card">
+      <p class="quiz-counter" id="quiz-counter">1 / {QUIZ_SIZE}</p>
+      <p class="quiz-claim" id="quiz-claim">{first_claim}</p>
+    </div>
+    <div class="quiz-actions" id="quiz-actions">
+      <button type="button" data-answer="true">True</button>
+      <button type="button" data-answer="false">False</button>
+    </div>
+    <div class="quiz-result" id="quiz-result" hidden>
+      <p class="quiz-score" id="quiz-score" aria-live="polite"></p>
+      <div class="quiz-result-actions">
+        <button type="button" id="quiz-retake">Retake</button>
+        <a href="{home}">Return to the main page</a>
+      </div>
+    </div>
+    <noscript>
+      <p>This weekly test needs JavaScript.</p>
+    </noscript>
+  </main>
+  <p class="quiz-credit">Questions by {credit}. Not legal advice.</p>
+  <script type="application/json" id="quiz-data">{payload}</script>
+  <script src="{script}" defer></script>
+</body>
+</html>
+"""
+
+
 def self_check() -> None:
     assert rel_link("index.html", "archive/") == "archive/"
     assert rel_link("index.html", "posts/2026-09-25/") == "posts/2026-09-25/"
@@ -400,11 +525,17 @@ def self_check() -> None:
     assert "2026-12-18" not in order
     assert featured_order(sample) == order
     assert featured_order(sample[:1]) == []
+    assert rel_link("index.html", "test/") == "test/"
+    assert rel_link("test/index.html", "index.html") == "../index.html"
+    assert rel_link("test/index.html", "styles.css") == "../styles.css"
+    assert rel_link("test/index.html", "favicon.svg") == "../favicon.svg"
+    assert rel_link("test/index.html", "test/quiz.js") == "quiz.js"
 
 
 def main() -> None:
     self_check()
     posts = load_posts()
+    quiz = load_quiz()
     write_text(
         ROOT / "index.html",
         page_html(
@@ -412,6 +543,8 @@ def main() -> None:
             title=SITE_TITLE,
             main=index_main(posts),
             scripts=featured_scripts(posts),
+            body_class="has-test-cta",
+            before_wrap=take_test_link(),
         ),
     )
     write_text(
@@ -439,6 +572,7 @@ def main() -> None:
             main=not_found_main(),
         ),
     )
+    write_text(TEST_DIR / "index.html", test_page_html(quiz))
     write_posts_json(posts)
     write_featured_json(posts)
     print(f"built {len(posts)} takeaways")

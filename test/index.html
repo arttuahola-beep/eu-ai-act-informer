@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Take a Test! — The EU AI Act Informer</title>
+  <meta name="description" content="A weekly True or False test on the EU AI Act.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="test-page">
+  <p class="test-back"><a href="../index.html">Main page</a></p>
+  <main class="quiz" id="quiz">
+    <div class="quiz-card" id="quiz-card">
+      <p class="quiz-counter" id="quiz-counter">1 / 10</p>
+      <p class="quiz-claim" id="quiz-claim">A bank that builds a credit-scoring AI model and uses it only internally does not count as a provider under the EU AI Act.</p>
+    </div>
+    <div class="quiz-actions" id="quiz-actions">
+      <button type="button" data-answer="true">True</button>
+      <button type="button" data-answer="false">False</button>
+    </div>
+    <div class="quiz-result" id="quiz-result" hidden>
+      <p class="quiz-score" id="quiz-score" aria-live="polite"></p>
+      <div class="quiz-result-actions">
+        <button type="button" id="quiz-retake">Retake</button>
+        <a href="../index.html">Return to the main page</a>
+      </div>
+    </div>
+    <noscript>
+      <p>This weekly test needs JavaScript.</p>
+    </noscript>
+  </main>
+  <p class="quiz-credit">Questions by bot Ursula. Not legal advice.</p>
+  <script type="application/json" id="quiz-data">{"updated":"2026-12-20","credit":"bot Ursula","questions":[{"claim":"A bank that builds a credit-scoring AI model and uses it only internally does not count as a provider under the EU AI Act.","answer":false},{"claim":"Under the Digital Omnibus (Regulation (EU) 2026/1744), Annex III high-risk AI obligations such as credit scoring and recruitment screening apply from 2 December 2027.","answer":true},{"claim":"An online retailer that uses a selfie age-estimation tool at checkout must inform the buyer, and this duty has applied since 2 August 2026.","answer":true},{"claim":"A bank's selfie check that only confirms a new customer matches their passport or ID photo is classified as high-risk AI under the EU AI Act.","answer":false},{"claim":"A bank that builds its own credit-scoring AI must keep its main compliance documentation, including technical documentation and the EU declaration of conformity, available to authorities for 10 years.","answer":true},{"claim":"When a bank uses a vendor's credit-scoring AI model, only the vendor—not the bank—is responsible for making sure the input data fed into the model is relevant and representative.","answer":false},{"claim":"If an online store uses AI to screen job applicants' CVs, it will be legally required to tell applicants from 2 December 2027.","answer":true},{"claim":"An AI-powered product recommender on an online marketplace is classified as a high-risk AI system under Annex III of the EU AI Act.","answer":false},{"claim":"Under Article 43(4) of the AI Act, planned post-launch updates to a learning credit-scoring model do not trigger a fresh conformity assessment if the provider pre-determined and documented them in the initial assessment.","answer":true},{"claim":"In Finland, Traficom is the single authority responsible for enforcing every part of the EU AI Act, including the Article 5 bans and recruitment AI.","answer":false}]}</script>
+  <script src="quiz.js" defer></script>
+</body>
+</html>
